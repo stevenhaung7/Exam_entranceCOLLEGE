@@ -12,10 +12,10 @@
   ],
   "author": "您的名稱",
   "license": "MIT",
-  "homepage": "https://github.com/yourusername/tech-exam-study-planner",
+  "homepage": "https://exam-entrancecollege.onrender.com",
   "repository": {
     "type": "git",
-    "url": "https://github.com/yourusername/tech-exam-study-planner.git"
+    "url": "https://github.com/stevenhaung7/Exam_entranceCOLLEGE.git"
   },
   "scripts": {
     "start": "python -m http.server 8000",

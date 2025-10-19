@@ -17,7 +17,9 @@
 ## 🚀 線上預覽與部署
 
 ### 立即體驗
-🌐 **線上版本：** [https://your-app-name.onrender.com](https://your-app-name.onrender.com)
+🌐 **線上版本：** [https://exam-entrancecollege.onrender.com](https://exam-entrancecollege.onrender.com)
+
+**GitHub 倉庫：** [https://github.com/stevenhaung7/Exam_entranceCOLLEGE](https://github.com/stevenhaung7/Exam_entranceCOLLEGE)
 
 ### 🚀 一鍵快速部署到 Render
 
