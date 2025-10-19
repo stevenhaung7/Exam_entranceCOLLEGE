@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>升大學備考讀書計畫 - 簡化版</title>
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+    
+    <style>
+        /* 載入畫面修復 */
+        #loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            color: white;
+        }
+        
+        .loading-content {
+            text-align: center;
+        }
+        
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+            margin: 0 auto 1rem;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .loading-progress {
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <!-- 載入畫面 -->
+    <div id="loading" class="loading-screen">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <h2>🎓 升學讀書計畫</h2>
+            <p>正在初始化...</p>
+            <div class="loading-progress" id="loading-progress">載入中...</div>
+        </div>
+    </div>
+
+    <!-- 主要應用程式 -->
+    <div id="app" class="app-container" style="display: none;">
+        
+        <!-- 頂部導航 -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-graduation-cap"></i>
+                    <span>升學讀書計畫</span>
+                </div>
+                <nav class="nav-menu">
+                    <button class="nav-btn active" data-tab="dashboard">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>儀表板</span>
+                    </button>
+                    <button class="nav-btn" data-tab="tasks">
+                        <i class="fas fa-tasks"></i>
+                        <span>任務管理</span>
+                    </button>
+                    <button class="nav-btn" data-tab="exams">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>考試倒數</span>
+                    </button>
+                    <button class="nav-btn" data-tab="statistics">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>學習統計</span>
+                    </button>
+                    <button class="nav-btn" data-tab="subjects">
+                        <i class="fas fa-book"></i>
+                        <span>科目管理</span>
+                    </button>
+                    <button class="nav-btn" data-tab="settings">
+                        <i class="fas fa-cog"></i>
+                        <span>設定</span>
+                    </button>
+                </nav>
+                <div class="header-actions">
+                    <button id="theme-toggle" class="theme-toggle" title="切換主題">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    <button id="add-task-btn" class="btn btn-primary">
+                        <i class="fas fa-plus"></i>
+                        新增任務
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- 主要內容 -->
+        <main class="main-content">
+            <!-- 儀表板 -->
+            <section id="dashboard-tab" class="tab-content active">
+                <div class="dashboard-container">
+                    <h1><i class="fas fa-tachometer-alt"></i> 儀表板</h1>
+                    
+                    <!-- 統計卡片 -->
+                    <div class="stats-cards">
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-tasks"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="total-tasks-count">0</h3>
+                                <p>總任務數</p>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="completed-tasks-count">0</h3>
+                                <p>已完成</p>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="pending-tasks-count">0</h3>
+                                <p>待完成</p>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-calendar"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="exam-countdown">--</h3>
+                                <p>距離考試</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 歡迎區域 -->
+                    <div class="welcome-section">
+                        <h2>🎯 開始您的升學之路</h2>
+                        <p>歡迎使用升大學備考讀書計畫！這個工具將幫助您有效規劃學習時間，追蹤進度，為大學入學考試做好準備。</p>
+                        
+                        <div class="quick-actions">
+                            <button class="btn btn-primary" onclick="quickStart()">
+                                <i class="fas fa-rocket"></i> 快速開始
+                            </button>
+                            <button class="btn btn-secondary" onclick="openGuide()">
+                                <i class="fas fa-question-circle"></i> 使用指南
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 其他標籤頁內容（簡化版本） -->
+            <section id="tasks-tab" class="tab-content">
+                <div class="tasks-container">
+                    <h2><i class="fas fa-tasks"></i> 任務管理</h2>
+                    <p>任務管理功能正在載入中...</p>
+                </div>
+            </section>
+
+            <section id="exams-tab" class="tab-content">
+                <div class="exams-container">
+                    <h2><i class="fas fa-calendar-alt"></i> 考試倒數</h2>
+                    <p>考試倒數功能正在載入中...</p>
+                </div>
+            </section>
+
+            <section id="statistics-tab" class="tab-content">
+                <div class="statistics-container">
+                    <h2><i class="fas fa-chart-line"></i> 學習統計</h2>
+                    <p>統計功能正在載入中...</p>
+                </div>
+            </section>
+
+            <section id="subjects-tab" class="tab-content">
+                <div class="subjects-container">
+                    <h2><i class="fas fa-book"></i> 科目管理</h2>
+                    <p>科目管理功能正在載入中...</p>
+                </div>
+            </section>
+
+            <section id="settings-tab" class="tab-content">
+                <div class="settings-container">
+                    <h2><i class="fas fa-cog"></i> 設定</h2>
+                    <p>設定功能正在載入中...</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Toast 通知容器 -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <script>
+        // 全域變數
+        let app = null;
+        let loadingSteps = [
+            '正在載入核心模組...',
+            '正在初始化資料...',
+            '正在設定介面...',
+            '準備完成！'
+        ];
+        let currentStep = 0;
+        
+        // 更新載入進度
+        function updateLoadingProgress(message) {
+            const progressEl = document.getElementById('loading-progress');
+            if (progressEl) {
+                progressEl.textContent = message;
+            }
+        }
+        
+        // 基本的標籤切換功能
+        function initBasicUI() {
+            // 導航按鈕事件
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const tab = btn.getAttribute('data-tab');
+                    showTab(tab);
+                    
+                    // 更新活躍狀態
+                    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                });
+            });
+            
+            // 主題切換
+            document.getElementById('theme-toggle').addEventListener('click', () => {
+                const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
+                const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+                document.documentElement.setAttribute('data-theme', newTheme);
+                
+                const icon = document.querySelector('#theme-toggle i');
+                icon.className = newTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+                
+                showToast(`已切換為${newTheme === 'dark' ? '深色' : '淺色'}模式`, 'success');
+            });
+        }
+        
+        // 顯示標籤頁
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            const targetTab = document.getElementById(tabName + '-tab');
+            if (targetTab) {
+                targetTab.classList.add('active');
+            }
+        }
+        
+        // 顯示 Toast 通知
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            toast.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check' : type === 'error' ? 'times' : 'info'}-circle"></i>
+                <span>${message}</span>
+            `;
+            
+            container.appendChild(toast);
+            
+            // 自動移除
+            setTimeout(() => {
+                toast.classList.add('fade-out');
+                setTimeout(() => {
+                    if (toast.parentNode) {
+                        toast.parentNode.removeChild(toast);
+                    }
+                }, 300);
+            }, 3000);
+        }
+        
+        // 快速開始功能
+        function quickStart() {
+            showToast('快速開始功能正在開發中！', 'info');
+            showTab('tasks');
+        }
+        
+        // 開啟使用指南
+        function openGuide() {
+            window.open('guide.html', '_blank');
+        }
+        
+        // 逐步載入腳本
+        function loadScriptWithCallback(src, callback) {
+            updateLoadingProgress(loadingSteps[currentStep] || '載入中...');
+            currentStep++;
+            
+            const script = document.createElement('script');
+            script.src = src;
+            script.onload = () => {
+                console.log(`${src} 載入成功`);
+                if (callback) callback();
+            };
+            script.onerror = () => {
+                console.error(`${src} 載入失敗`);
+                if (callback) callback(); // 繼續載入下一個
+            };
+            document.body.appendChild(script);
+        }
+        
+        // 隱藏載入畫面
+        function hideLoading() {
+            updateLoadingProgress('完成！');
+            setTimeout(() => {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('app').style.display = 'block';
+                showToast('應用程式載入完成！', 'success');
+            }, 800);
+        }
+        
+        // 主初始化函數
+        function initialize() {
+            console.log('開始初始化應用程式');
+            
+            // 先初始化基本 UI
+            initBasicUI();
+            
+            // 檢查 Chart.js 是否載入
+            if (typeof Chart === 'undefined') {
+                updateLoadingProgress('等待 Chart.js 載入...');
+                setTimeout(initialize, 100);
+                return;
+            }
+            
+            // 逐步載入其他腳本
+            loadScriptWithCallback('script.js', () => {
+                loadScriptWithCallback('countdown.js', () => {
+                    loadScriptWithCallback('chart.js', () => {
+                        // 所有腳本載入完成
+                        setTimeout(() => {
+                            try {
+                                if (window.StudyPlannerApp) {
+                                    app = new StudyPlannerApp();
+                                    console.log('StudyPlannerApp 初始化成功');
+                                } else {
+                                    console.log('StudyPlannerApp 未載入，使用基本功能');
+                                }
+                            } catch (error) {
+                                console.error('初始化 StudyPlannerApp 失敗:', error);
+                            }
+                            
+                            hideLoading();
+                        }, 500);
+                    });
+                });
+            });
+        }
+        
+        // DOM 載入完成後開始初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('DOM 載入完成，開始初始化');
+            setTimeout(initialize, 100);
+        });
+        
+        // 錯誤處理
+        window.addEventListener('error', (e) => {
+            console.error('全域錯誤:', e.error);
+        });
+        
+        // 添加一些 CSS 來美化 toast
+        const style = document.createElement('style');
+        style.textContent = `
+            .toast-container {
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                z-index: 10000;
+            }
+            
+            .toast {
+                background: white;
+                color: #333;
+                padding: 1rem 1.5rem;
+                border-radius: 8px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                margin-bottom: 0.5rem;
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+                animation: slideIn 0.3s ease;
+                border-left: 4px solid #3498db;
+            }
+            
+            .toast-success { border-left-color: #2ecc71; }
+            .toast-error { border-left-color: #e74c3c; }
+            .toast-warning { border-left-color: #f39c12; }
+            
+            .toast.fade-out {
+                animation: slideOut 0.3s ease;
+            }
+            
+            @keyframes slideIn {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+            
+            @keyframes slideOut {
+                from { transform: translateX(0); opacity: 1; }
+                to { transform: translateX(100%); opacity: 0; }
+            }
+            
+            .welcome-section {
+                background: var(--bg-secondary);
+                padding: 2rem;
+                border-radius: var(--border-radius-lg);
+                text-align: center;
+                margin-top: 2rem;
+            }
+            
+            .quick-actions {
+                margin-top: 1.5rem;
+                display: flex;
+                gap: 1rem;
+                justify-content: center;
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

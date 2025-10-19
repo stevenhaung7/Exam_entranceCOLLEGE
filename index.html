@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>升大學備考讀書計畫 | 高三專用學習管理工具</title>
+    <meta name="description" content="專為台灣高三準考生設計的線上讀書計畫管理工具，支援學測、統測、獨招，提供任務管理、考試倒數、進度追蹤等功能">
+    <meta name="keywords" content="讀書計畫,學測,統測,高三,考試準備,時間管理">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts - Noto Sans TC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- 載入畫面 -->
+    <div id="loading" class="loading-screen">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <h2>🎓 準備您的讀書計畫...</h2>
+        </div>
+    </div>
+
+    <!-- 主要應用程式 -->
+    <div id="app" class="app-container" style="display: none;">
+        
+        <!-- 頂部導航 -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-graduation-cap"></i>
+                    <span>升學讀書計畫</span>
+                </div>
+                <nav class="nav-menu">
+                    <button class="nav-btn active" data-tab="dashboard">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>儀表板</span>
+                    </button>
+                    <button class="nav-btn" data-tab="tasks">
+                        <i class="fas fa-tasks"></i>
+                        <span>任務管理</span>
+                    </button>
+                    <button class="nav-btn" data-tab="exams">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>考試倒數</span>
+                    </button>
+                    <button class="nav-btn" data-tab="statistics">
+                        <i class="fas fa-chart-line"></i>
+                        <span>學習統計</span>
+                    </button>
+                    <button class="nav-btn" data-tab="subjects">
+                        <i class="fas fa-book"></i>
+                        <span>科目管理</span>
+                    </button>
+                    <button class="nav-btn" data-tab="settings">
+                        <i class="fas fa-cog"></i>
+                        <span>設定</span>
+                    </button>
+                </nav>
+                <div class="header-actions">
+                    <button id="theme-toggle" class="icon-btn" title="切換深色模式">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    <button id="guide-btn" class="guide-btn">
+                        <i class="fas fa-question-circle"></i>
+                        <span>使用指南</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- 考試倒數區域 -->
+        <section class="countdown-section">
+            <div class="countdown-container">
+                <div class="countdown-header">
+                    <h2><i class="fas fa-clock"></i> 考試倒數</h2>
+                    <button id="add-exam-btn" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> 新增考試
+                    </button>
+                </div>
+                <div id="countdown-list" class="countdown-list">
+                    <div class="countdown-placeholder">
+                        <i class="fas fa-calendar-plus"></i>
+                        <p>還沒有設定考試日期</p>
+                        <p>點擊「新增考試」開始設定您的目標考試</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 主要內容區域 -->
+        <main class="main-content">
+            
+            <!-- 儀表板 -->
+            <section id="dashboard-tab" class="tab-content active">
+                <div class="dashboard-grid">
+                    
+                    <!-- 快速統計 -->
+                    <div class="stats-overview">
+                        <h3><i class="fas fa-chart-pie"></i> 學習概況</h3>
+                        <div class="stats-cards">
+                            <div class="stat-card">
+                                <div class="stat-icon">
+                                    <i class="fas fa-list-ul"></i>
+                                </div>
+                                <div class="stat-info">
+                                    <span class="stat-number" id="total-tasks">0</span>
+                                    <span class="stat-label">總任務</span>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon">
+                                    <i class="fas fa-play-circle"></i>
+                                </div>
+                                <div class="stat-info">
+                                    <span class="stat-number" id="active-tasks">0</span>
+                                    <span class="stat-label">進行中</span>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon">
+                                    <i class="fas fa-check-circle"></i>
+                                </div>
+                                <div class="stat-info">
+                                    <span class="stat-number" id="completed-tasks">0</span>
+                                    <span class="stat-label">已完成</span>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                                <div class="stat-info">
+                                    <span class="stat-number" id="total-hours">0</span>
+                                    <span class="stat-label">總時數</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 重點任務 -->
+                    <div class="priority-tasks">
+                        <h3><i class="fas fa-star"></i> 重點任務</h3>
+                        <div id="priority-task-list" class="priority-task-list">
+                            <div class="empty-state">
+                                <i class="fas fa-star-o"></i>
+                                <p>還沒有標記重點任務</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 今日任務 -->
+                    <div class="today-tasks">
+                        <h3><i class="fas fa-calendar-day"></i> 今日任務</h3>
+                        <div id="today-task-list" class="today-task-list">
+                            <div class="empty-state">
+                                <i class="fas fa-calendar-plus"></i>
+                                <p>今天沒有安排任務</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- 任務管理 -->
+            <section id="tasks-tab" class="tab-content">
+                <div class="tasks-container">
+                    
+                    <!-- 任務操作列 -->
+                    <div class="task-toolbar">
+                        <div class="toolbar-left">
+                            <h2><i class="fas fa-tasks"></i> 任務管理</h2>
+                            <button id="add-task-btn" class="btn btn-primary">
+                                <i class="fas fa-plus"></i> 新增任務
+                            </button>
+                        </div>
+                        <div class="toolbar-right">
+                            <div class="filter-controls">
+                                <select id="status-filter" class="filter-select">
+                                    <option value="">所有狀態</option>
+                                    <option value="not-started">未開始</option>
+                                    <option value="in-progress">進行中</option>
+                                    <option value="completed">已完成</option>
+                                </select>
+                                <select id="stage-filter" class="filter-select">
+                                    <option value="">所有階段</option>
+                                    <option value="高中社會組">高中社會組</option>
+                                    <option value="高中自然組">高中自然組</option>
+                                    <option value="高職">高職</option>
+                                    <option value="五專">五專</option>
+                                    <option value="獨招">獨招</option>
+                                </select>
+                                <select id="subject-filter" class="filter-select">
+                                    <option value="">所有科目</option>
+                                </select>
+                                <select id="sort-by" class="filter-select">
+                                    <option value="deadline">截止日期</option>
+                                    <option value="created">建立時間</option>
+                                    <option value="priority">重要程度</option>
+                                    <option value="hours">預計時間</option>
+                                </select>
+                            </div>
+                            <div class="view-controls">
+                                <button id="card-view-btn" class="view-btn active" title="卡片檢視">
+                                    <i class="fas fa-th"></i>
+                                </button>
+                                <button id="list-view-btn" class="view-btn" title="清單檢視">
+                                    <i class="fas fa-list"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 任務清單 -->
+                    <div id="task-list" class="task-list">
+                        <div class="empty-state">
+                            <i class="fas fa-clipboard-list"></i>
+                            <h3>還沒有任務</h3>
+                            <p>點擊「新增任務」開始建立您的第一個讀書任務</p>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- 考試倒數 -->
+            <section id="exams-tab" class="tab-content">
+                <div class="exams-container">
+                    <div class="section-header">
+                        <h2><i class="fas fa-calendar-alt"></i> 考試倒數</h2>
+                        <button id="add-exam-btn-main" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> 新增考試
+                        </button>
+                    </div>
+                    
+                    <div id="exam-countdown-container" class="exam-countdown-container">
+                        <div class="empty-state">
+                            <i class="fas fa-calendar-plus"></i>
+                            <p>尚未設定考試日期</p>
+                            <button class="btn btn-primary" onclick="if(window.app) app.showExamModal()">
+                                <i class="fas fa-plus"></i> 新增考試日期
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 學習統計 -->
+            <section id="statistics-tab" class="tab-content">
+                <div class="statistics-container">
+                    <h2><i class="fas fa-chart-line"></i> 學習統計</h2>
+                    
+                    <div class="stats-grid">
+                        
+                        <!-- 完成率趨勢 -->
+                        <div class="chart-card">
+                            <h3><i class="fas fa-chart-area"></i> 完成率趨勢</h3>
+                            <div class="chart-container">
+                                <canvas id="completion-trend-chart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- 科目時間分配 -->
+                        <div class="chart-card">
+                            <h3><i class="fas fa-chart-pie"></i> 科目時間分配</h3>
+                            <div class="chart-container">
+                                <canvas id="subject-time-chart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- 週學習統計 -->
+                        <div class="chart-card">
+                            <h3><i class="fas fa-chart-bar"></i> 週學習統計</h3>
+                            <div class="chart-container">
+                                <canvas id="weekly-stats-chart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- 月報表 -->
+                        <div class="chart-card">
+                            <h3><i class="fas fa-calendar"></i> 月報表</h3>
+                            <div id="monthly-report" class="monthly-report">
+                                <div class="loading-state">
+                                    <i class="fas fa-spinner fa-spin"></i>
+                                    <p>載入月報表資料...</p>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+            <!-- 科目管理 -->
+            <section id="subjects-tab" class="tab-content">
+                <div class="subjects-container">
+                    <div class="subjects-header">
+                        <h2><i class="fas fa-book"></i> 科目管理</h2>
+                        <button id="add-subject-btn" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> 新增科目
+                        </button>
+                    </div>
+                    
+                    <div class="subjects-grid">
+                        <div id="subject-list" class="subject-list">
+                            <!-- 科目清單將由 JavaScript 動態生成 -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 設定 -->
+            <section id="settings-tab" class="tab-content">
+                <div class="settings-container">
+                    <h2><i class="fas fa-cog"></i> 設定</h2>
+                    
+                    <div class="settings-grid">
+                        
+                        <!-- 個人資料 -->
+                        <div class="settings-card">
+                            <h3><i class="fas fa-user"></i> 個人資料</h3>
+                            <form id="profile-form" class="settings-form">
+                                <div class="form-group">
+                                    <label for="user-name">姓名</label>
+                                    <input type="text" id="user-name" placeholder="請輸入您的姓名">
+                                </div>
+                                <div class="form-group">
+                                    <label for="target-school">目標學校</label>
+                                    <input type="text" id="target-school" placeholder="請輸入目標學校">
+                                </div>
+                                <div class="form-group">
+                                    <label for="main-track">主要升學管道</label>
+                                    <select id="main-track">
+                                        <option value="">請選擇</option>
+                                        <option value="學測">學測</option>
+                                        <option value="統測">統測</option>
+                                        <option value="獨招">獨招</option>
+                                        <option value="其他">其他</option>
+                                    </select>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- 介面設定 -->
+                        <div class="settings-card">
+                            <h3><i class="fas fa-palette"></i> 介面設定</h3>
+                            <div class="settings-form">
+                                <div class="form-group">
+                                    <label>主題模式</label>
+                                    <div class="radio-group">
+                                        <label class="radio-label">
+                                            <input type="radio" name="theme" value="light" checked>
+                                            <span>淺色模式</span>
+                                        </label>
+                                        <label class="radio-label">
+                                            <input type="radio" name="theme" value="dark">
+                                            <span>深色模式</span>
+                                        </label>
+                                        <label class="radio-label">
+                                            <input type="radio" name="theme" value="auto">
+                                            <span>自動</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="font-size">字體大小</label>
+                                    <select id="font-size">
+                                        <option value="small">小</option>
+                                        <option value="medium" selected>中</option>
+                                        <option value="large">大</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 資料管理 -->
+                        <div class="settings-card">
+                            <h3><i class="fas fa-database"></i> 資料管理</h3>
+                            <div class="data-controls">
+                                <button id="export-data-btn" class="btn btn-secondary">
+                                    <i class="fas fa-download"></i> 匯出資料
+                                </button>
+                                <button id="import-data-btn" class="btn btn-secondary">
+                                    <i class="fas fa-upload"></i> 匯入資料
+                                </button>
+                                <input type="file" id="import-file" accept=".json" style="display: none;">
+                                <button id="reset-data-btn" class="btn btn-danger">
+                                    <i class="fas fa-trash"></i> 重置所有資料
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+            <!-- 測試圖表區域 -->
+            <section id="chart-test-section" class="tab-content">
+                <h2>Chart.js 測試</h2>
+                <canvas id="test-chart" width="400" height="200"></canvas>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- 模態視窗 -->
+    
+    <!-- 新增任務模態 -->
+    <div id="task-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="task-modal-title">新增任務</h3>
+                <button class="close-btn">&times;</button>
+            </div>
+            <form id="task-form" class="modal-form">
+                <div class="form-group">
+                    <label for="task-title">任務名稱 <span class="required">*</span></label>
+                    <input type="text" id="task-title" required placeholder="請輸入任務名稱">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="task-stage">教育階段 <span class="required">*</span></label>
+                        <select id="task-stage" required>
+                            <option value="">請選擇</option>
+                            <option value="高中社會組">高中社會組</option>
+                            <option value="高中自然組">高中自然組</option>
+                            <option value="高職">高職</option>
+                            <option value="五專">五專</option>
+                            <option value="獨招">獨招</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="task-subject">科目 <span class="required">*</span></label>
+                        <select id="task-subject" required>
+                            <option value="">請先選擇教育階段</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="task-hours">預計時間 (小時)</label>
+                        <input type="number" id="task-hours" min="0" step="0.5" placeholder="0.5">
+                    </div>
+                    <div class="form-group">
+                        <label for="task-deadline">截止日期</label>
+                        <input type="date" id="task-deadline">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="task-priority">
+                        <span class="checkmark"></span>
+                        <span>標記為重點任務</span>
+                    </label>
+                </div>
+                <div class="form-group">
+                    <label for="task-notes">備註</label>
+                    <textarea id="task-notes" rows="3" placeholder="任務詳細說明或注意事項"></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary cancel-btn">取消</button>
+                    <button type="submit" class="btn btn-primary">儲存任務</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 新增考試模態 -->
+    <div id="exam-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>新增考試</h3>
+                <button class="close-btn">&times;</button>
+            </div>
+            <form id="exam-form" class="modal-form">
+                <div class="form-group">
+                    <label for="exam-name">考試名稱 <span class="required">*</span></label>
+                    <input type="text" id="exam-name" required placeholder="例：學科能力測驗">
+                </div>
+                <div class="form-group">
+                    <label for="exam-date">考試日期 <span class="required">*</span></label>
+                    <input type="date" id="exam-date" required>
+                </div>
+                <div class="form-group">
+                    <label for="exam-time">考試時間</label>
+                    <input type="time" id="exam-time">
+                </div>
+                <div class="form-group">
+                    <label for="exam-notes">備註</label>
+                    <textarea id="exam-notes" rows="2" placeholder="考試相關注意事項"></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary cancel-btn">取消</button>
+                    <button type="submit" class="btn btn-primary">儲存考試</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 新增科目模態 -->
+    <div id="subject-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>新增科目</h3>
+                <button class="close-btn">&times;</button>
+            </div>
+            <form id="subject-form" class="modal-form">
+                <div class="form-group">
+                    <label for="subject-name">科目名稱 <span class="required">*</span></label>
+                    <input type="text" id="subject-name" required placeholder="請輸入科目名稱">
+                </div>
+                <div class="form-group">
+                    <label for="subject-stage">適用階段 <span class="required">*</span></label>
+                    <select id="subject-stage" required>
+                        <option value="">請選擇</option>
+                        <option value="高中社會組">高中社會組</option>
+                        <option value="高中自然組">高中自然組</option>
+                        <option value="高職">高職</option>
+                        <option value="五專">五專</option>
+                        <option value="獨招">獨招</option>
+                        <option value="通用">通用</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>顏色標記</label>
+                    <div class="color-picker">
+                        <input type="radio" name="subject-color" value="#3498db" id="color1" checked>
+                        <label for="color1" class="color-option" style="background-color: #3498db;"></label>
+                        
+                        <input type="radio" name="subject-color" value="#2ecc71" id="color2">
+                        <label for="color2" class="color-option" style="background-color: #2ecc71;"></label>
+                        
+                        <input type="radio" name="subject-color" value="#e74c3c" id="color3">
+                        <label for="color3" class="color-option" style="background-color: #e74c3c;"></label>
+                        
+                        <input type="radio" name="subject-color" value="#f39c12" id="color4">
+                        <label for="color4" class="color-option" style="background-color: #f39c12;"></label>
+                        
+                        <input type="radio" name="subject-color" value="#9b59b6" id="color5">
+                        <label for="color5" class="color-option" style="background-color: #9b59b6;"></label>
+                        
+                        <input type="radio" name="subject-color" value="#34495e" id="color6">
+                        <label for="color6" class="color-option" style="background-color: #34495e;"></label>
+                        
+                        <input type="radio" name="subject-color" value="#e67e22" id="color7">
+                        <label for="color7" class="color-option" style="background-color: #e67e22;"></label>
+                        
+                        <input type="radio" name="subject-color" value="#1abc9c" id="color8">
+                        <label for="color8" class="color-option" style="background-color: #1abc9c;"></label>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary cancel-btn">取消</button>
+                    <button type="submit" class="btn btn-primary">新增科目</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 確認對話框 -->
+    <div id="confirm-modal" class="modal">
+        <div class="modal-content confirm-content">
+            <div class="modal-header">
+                <h3 id="confirm-title">確認</h3>
+            </div>
+            <div class="modal-body">
+                <p id="confirm-message">您確定要執行此操作嗎？</p>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" id="confirm-cancel">取消</button>
+                <button type="button" class="btn btn-danger" id="confirm-ok">確定</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast 通知 -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- JavaScript 檔案 -->
+    <script src="script.js"></script>
+    <script src="countdown.js"></script>
+    <script src="chart.js"></script>
+    
+    <script>
+        // 初始化應用程式
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('DOM 載入完成，開始初始化應用');
+            
+            // 確保所有必要的類別都已載入
+            if (typeof StudyPlannerApp !== 'undefined') {
+                try {
+                    window.app = new StudyPlannerApp();
+                    console.log('✓ 應用程式初始化成功');
+                } catch (error) {
+                    console.error('✗ 應用程式初始化失敗:', error);
+                    // 隱藏載入畫面以便用戶看到錯誤
+                    setTimeout(() => {
+                        const loading = document.getElementById('loading');
+                        const app = document.getElementById('app');
+                        if (loading) loading.style.display = 'none';
+                        if (app) app.style.display = 'block';
+                    }, 300);
+                }
+            } else {
+                console.error('✗ StudyPlannerApp 類別未定義');
+            }
+        });
+    </script>
+
+</body>
+</html>

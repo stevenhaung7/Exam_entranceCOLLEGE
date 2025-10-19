@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>診斷頁面</title>
+    <style>
+        body {
+            font-family: 'Consolas', monospace;
+            padding: 20px;
+            background: #1e1e1e;
+            color: #d4d4d4;
+        }
+        .log {
+            background: #252526;
+            border: 1px solid #3e3e42;
+            border-radius: 4px;
+            padding: 15px;
+            margin: 10px 0;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        .success { color: #4ec9b0; }
+        .error { color: #f48771; }
+        .warning { color: #ce9178; }
+        .info { color: #4fc1ff; }
+        button {
+            background: #0e639c;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #1177bb;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔍 專案診斷工具</h1>
+    
+    <div>
+        <button onclick="checkScriptLoading()">檢查腳本載入</button>
+        <button onclick="checkElements()">檢查 DOM 元素</button>
+        <button onclick="checkApp()">檢查應用程式</button>
+        <button onclick="testModals()">測試模態視窗</button>
+        <button onclick="clearLog()">清除日誌</button>
+    </div>
+    
+    <div id="log" class="log"></div>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- 專案腳本 -->
+    <script src="script.js"></script>
+    <script src="countdown.js"></script>
+    <script src="chart.js"></script>
+    
+    <script>
+        const logElement = document.getElementById('log');
+        
+        function log(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const line = document.createElement('div');
+            line.className = type;
+            line.textContent = `[${timestamp}] ${message}`;
+            logElement.appendChild(line);
+            logElement.scrollTop = logElement.scrollHeight;
+            console.log(message);
+        }
+        
+        function clearLog() {
+            logElement.innerHTML = '';
+        }
+        
+        function checkScriptLoading() {
+            log('=== 檢查腳本載入 ===', 'info');
+            
+            log(`Chart.js: ${typeof Chart !== 'undefined' ? '✓ 已載入' : '✗ 未載入'}`, 
+                typeof Chart !== 'undefined' ? 'success' : 'error');
+            
+            log(`StudyPlannerApp: ${typeof StudyPlannerApp !== 'undefined' ? '✓ 已載入' : '✗ 未載入'}`, 
+                typeof StudyPlannerApp !== 'undefined' ? 'success' : 'error');
+            
+            log(`CountdownManager: ${typeof CountdownManager !== 'undefined' ? '✓ 已載入' : '✗ 未載入'}`, 
+                typeof CountdownManager !== 'undefined' ? 'success' : 'error');
+            
+            log(`ChartManager: ${typeof ChartManager !== 'undefined' ? '✓ 已載入' : '✗ 未載入'}`, 
+                typeof ChartManager !== 'undefined' ? 'success' : 'error');
+        }
+        
+        function checkElements() {
+            log('=== 檢查 DOM 元素 ===', 'info');
+            
+            const elements = [
+                'add-task-btn',
+                'add-exam-btn',
+                'add-subject-btn',
+                'task-modal',
+                'exam-modal',
+                'subject-modal'
+            ];
+            
+            elements.forEach(id => {
+                const el = document.getElementById(id);
+                log(`#${id}: ${el ? '✓ 存在' : '✗ 不存在'}`, el ? 'success' : 'error');
+            });
+        }
+        
+        function checkApp() {
+            log('=== 檢查應用程式 ===', 'info');
+            
+            if (typeof StudyPlannerApp === 'undefined') {
+                log('✗ StudyPlannerApp 類別未定義', 'error');
+                return;
+            }
+            
+            try {
+                log('嘗試初始化應用程式...', 'info');
+                window.testApp = new StudyPlannerApp();
+                log('✓ 應用程式初始化成功', 'success');
+                log(`任務數量: ${window.testApp.tasks.length}`, 'info');
+                log(`科目數量: ${Object.keys(window.testApp.subjects).length}`, 'info');
+                log(`考試數量: ${window.testApp.exams.length}`, 'info');
+            } catch (error) {
+                log(`✗ 應用程式初始化失敗: ${error.message}`, 'error');
+                console.error(error);
+            }
+        }
+        
+        function testModals() {
+            log('=== 測試模態視窗 ===', 'info');
+            
+            if (!window.testApp) {
+                log('請先執行「檢查應用程式」來初始化', 'warning');
+                return;
+            }
+            
+            try {
+                log('測試 showTaskModal...', 'info');
+                window.testApp.showTaskModal();
+                log('✓ showTaskModal 執行成功', 'success');
+                
+                log('測試 showExamModal...', 'info');
+                window.testApp.showExamModal();
+                log('✓ showExamModal 執行成功', 'success');
+                
+                log('測試 showSubjectModal...', 'info');
+                window.testApp.showSubjectModal();
+                log('✓ showSubjectModal 執行成功', 'success');
+            } catch (error) {
+                log(`✗ 測試失敗: ${error.message}`, 'error');
+                console.error(error);
+            }
+        }
+        
+        // 自動執行初始檢查
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                log('頁面載入完成，開始自動診斷...', 'info');
+                checkScriptLoading();
+                checkApp();
+            }, 500);
+        });
+    </script>
+</body>
+</html>

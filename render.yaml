@@ -1,0 +1,12 @@
+name: tech-exam-study-planner
+type: static_site
+buildCommand: ""
+publishDir: "."
+pullRequestPreviewsEnabled: true
+
+# 環境變數（可選）
+envVars:
+  - key: APP_ENV
+    value: production
+  - key: APP_VERSION
+    value: "4.0.0"

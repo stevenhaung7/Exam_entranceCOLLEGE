@@ -1,0 +1,36 @@
+# 依賴項目
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# 開發工具
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# IDE
+.vscode/
+.idea/
+*.sublime-*
+
+# 臨時檔案
+*.tmp
+*.temp
+*.log
+
+# 本地設定（不要提交個人設定）
+config/personal.json
+data/personal-backup.json
+
+# 部署相關
+.env
+.env.local
+.env.production
+
+# 快取
+.cache/
+dist/
+build/

@@ -1,0 +1,31 @@
+{
+  "name": "tech-exam-study-planner",
+  "version": "4.0.0",
+  "description": "升大學備考讀書計畫 Web 版 - 專為高三準考生設計的線上讀書計畫管理工具",
+  "keywords": [
+    "study-planner",
+    "exam-preparation", 
+    "taiwan-education",
+    "高中學測",
+    "高職統測",
+    "讀書計畫"
+  ],
+  "author": "您的名稱",
+  "license": "MIT",
+  "homepage": "https://github.com/yourusername/tech-exam-study-planner",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/tech-exam-study-planner.git"
+  },
+  "scripts": {
+    "start": "python -m http.server 8000",
+    "serve": "npx http-server -p 8000 -c-1",
+    "deploy": "echo 'Push to main branch to trigger Render deployment'"
+  },
+  "devDependencies": {
+    "http-server": "^14.1.1"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}
